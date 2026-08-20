@@ -746,6 +746,7 @@ static efi_status_t exit_boot(struct boot_params *boot_params, void *handle)
 	if (status != EFI_SUCCESS)
 		return status;
 
+	efi_info("efi_exit_boot_services\n");
 	/* Might as well exit boot services now */
 	status = efi_exit_boot_services(handle, &priv, exit_boot_func);
 	if (status != EFI_SUCCESS)
@@ -935,6 +936,8 @@ void __noreturn efi_stub_entry(efi_handle_t handle,
 		}
 	}
 
+	efi_info("Booting Linux Kernel...\n");
+
 	if (efi_mem_encrypt > 0)
 		hdr->xloadflags |= XLF_MEM_ENCRYPTION;
 
@@ -977,18 +980,25 @@ void __noreturn efi_stub_entry(efi_handle_t handle,
 
 	mshv_status = mshv_efi_setup(boot_params);
 
+	efi_info("efi_random_get_seed\n");
 	efi_random_get_seed();
 
+	efi_info("efi_retrieve_tpm2_eventlog\n");
 	efi_retrieve_tpm2_eventlog();
 
+	efi_info("setup_graphics\n");
 	setup_graphics(boot_params);
 
+	efi_info("setup_efi_pci\n");
 	setup_efi_pci(boot_params);
 
+	efi_info("setup_quirks\n");
 	setup_quirks(boot_params);
 
+	efi_info("setup_unaccepted_memory\n");
 	setup_unaccepted_memory();
 
+	efi_info("exit_boot\n");
 	status = exit_boot(boot_params, handle);
 	if (status != EFI_SUCCESS) {
 		efi_err("exit_boot() failed!\n");

@@ -90,8 +90,10 @@ efi_status_t mshv_efi_setup(struct boot_params *boot_params)
 	mem_map = NULL;
 	mshv_reserved = NULL;
 
+	efi_info("MSHV efi setup\n");
 	status = mshv_efi_init();
 	if (status == EFI_NOT_FOUND) {
+		efi_info("MSHV not found\n");
 		/*
 		 * If the protocol is not installed
 		 * we are in a standard Linux boot
@@ -103,6 +105,7 @@ efi_status_t mshv_efi_setup(struct boot_params *boot_params)
 	 * Get mshv memory map to figure out mshv reserved ranges.
 	 */
 
+	efi_info("mshv_get_hv_ranges\n");
 	map_sz = 0;
 	mshv_get_hv_ranges((void *)&mem_map, &map_sz, &desc_sz);
 
@@ -112,6 +115,7 @@ efi_status_t mshv_efi_setup(struct boot_params *boot_params)
 	 * called 'hyperv_resvd_new'.
 	 */
 
+	 efi_info("mshv_realloc_ranges\n");
 	status = mshv_realloc_ranges(&mshv_reserved,
 				&mshv_reserved_sz,
 				MSHV_RESERVED_RANGES_COUNT);
@@ -155,11 +159,13 @@ efi_status_t mshv_efi_setup(struct boot_params *boot_params)
 		}
 	}
 
+	efi_info("mshv_populate_ranges\n");
 	status = mshv_populate_ranges(boot_params, mem_map, map_sz, desc_sz);
 	if (status != EFI_SUCCESS)
 		mshv_efi_reboot("failed to allocate space for hv ranges with code %d",
 			status);
 
+	efi_info("allocate_pool: %d\n", nr_ranges);
 	/* Build an indirect setup_data for each mshv reserved range. */
 	status = efi_bs_call(allocate_pool, EFI_LOADER_DATA,
 				nr_ranges * sizeof(struct mshv_setup_data),
@@ -197,7 +203,6 @@ efi_status_t mshv_efi_setup(struct boot_params *boot_params)
 
 	sd_block[nr_ranges - 1].sd.next = 0;
 
-	efi_bs_call(free_pool, mem_map);
-
+	efi_info("MSHV efi setup done\n");
 	return EFI_SUCCESS;
 }
